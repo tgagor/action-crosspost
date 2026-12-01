@@ -21,6 +21,6 @@
     "node": ">=18.18"
   },
   "dependencies": {
-    "@humanwhocodes/crosspost": "^1.0.4"
+    "@humanwhocodes/crosspost": "^1.1.0"
   }
 }
