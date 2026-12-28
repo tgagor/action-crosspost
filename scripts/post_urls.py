@@ -59,7 +59,7 @@ def send_webmention(source, target):
             return False, f"No webmention endpoint found for {target}"
         endpoint = requests.compat.urljoin(target, endpoint)
         return post_webmention_to_endpoint(source, endpoint, target)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort: never fail the whole run
         return False, f"Webmention error for {target}: {e}"
 
 
@@ -77,7 +77,7 @@ def notify_webmention_hosts(source_url, targets, endpoint=None, dry_run=False):
         # Only check that source is deployed (fetchable)
         try:
             fetch_post(source_url)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - best-effort: continue to next target
             print(
                 f"⚠️ Could not fetch source {source_url} before notifying {target}: {e}"
             )
@@ -124,7 +124,7 @@ def send_webmentions_to_external_links(source_url, dry_run=False):
                 print(f"✅ {msg}")
             else:
                 print(f"⚠️ {msg}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort: keep processing other links
         print(f"⚠️ Error scanning {source_url} for dynamic webmentions: {e}")
 
 
@@ -134,7 +134,7 @@ def extract_description(url):
         meta = soup.find("meta", attrs={"name": "description"})
         if meta and meta.get("content"):
             return meta["content"]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort: fall back to empty description
         print(f"⚠️ Could not fetch description from {url}: {e}")
     return ""
 
@@ -148,7 +148,7 @@ def extract_og_tags(url):
                 og_tags.add(tag.get("content", ""))
         og_tags = {t for t in og_tags if t}  # remove empty tags
         return og_tags
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort: fall back to no tags
         print(f"⚠️ Could not fetch OG tags from {url}: {e}")
     return {}
 
@@ -166,7 +166,7 @@ def extract_og_image(url):
                 alt_meta["content"] if alt_meta and alt_meta.get("content") else ""
             )
             return image_url, alt_text
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort: continue without image
         print(f"⚠️ Could not fetch og:image from {url}: {e}")
     return None, None
 
@@ -208,7 +208,7 @@ def download_image(image_url, temp_dir):
         with os.fdopen(fd, "wb") as f:
             f.write(resp.content)
         return filepath
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - best-effort: continue without image
         print(f"⚠️ Could not download image {image_url}: {e}")
     return None
 

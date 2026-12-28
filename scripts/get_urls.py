@@ -3,7 +3,7 @@ import argparse
 import fnmatch
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import requests
 from dateutil.relativedelta import relativedelta
@@ -43,12 +43,11 @@ def parse_since(amount: int, unit: str) -> datetime:
     Supports minutes, hours, days, weeks, months, years.
     Accepts singular/plural forms (e.g. "1 day", "2 days").
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # normalize unit (strip whitespace, lowercase, singularize)
     unit = unit.strip().lower()
-    if unit.endswith("s"):
-        unit = unit[:-1]
+    unit = unit.removesuffix("s")
 
     valid_units = {"minute", "hour", "day", "week", "month", "year"}
     if unit not in valid_units:
